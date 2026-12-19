@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CURIOUS CARTPOLE | AI CONTROL CENTER</title>
+<script src="dashboard_data.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+ --bg:#050914;--panel:#0b1425;--panel2:#0e1b30;
+ --border:rgba(91,155,218,.18);--cyan:#25dcff;
+ --blue:#458cff;--purple:#a47aff;--green:#35e5a0;
+ --text:#f2f7ff;--muted:#8195b2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 0%,rgba(25,119,255,.12),transparent 45%),radial-gradient(ellipse at 0% 60%,rgba(0,220,255,.06),transparent 35%)}
+button{font:inherit}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.sidebar{background:rgba(8,17,32,.94);border-right:1px solid var(--border);padding:27px 17px;position:sticky;top:0;height:100vh}
+.logo{display:flex;gap:12px;align-items:center;padding:0 8px 28px;border-bottom:1px solid var(--border)}
+.logo-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#08c9ef,#456cff);display:grid;place-items:center;font-size:23px;box-shadow:0 0 25px #10bfe966}
+.logo strong{font-size:14px;letter-spacing:1px}
+.logo small{display:block;color:var(--muted);font-size:9px;margin-top:5px;letter-spacing:2px}
+.nav-title{font-size:10px;color:#617894;letter-spacing:2px;margin:28px 10px 12px}
+.nav{display:flex;flex-direction:column;gap:7px}
+.nav a{color:#9eafc8;text-decoration:none;padding:13px 12px;border-radius:10px;font-size:12px;display:flex;align-items:center;gap:12px;transition:.2s}
+.nav a:hover,.nav a.active{background:linear-gradient(90deg,#15345a,#10233e);color:white;border:1px solid #1a5781}
+.nav a.active{box-shadow:inset 3px 0 var(--cyan)}
+.nav-icon{font-size:17px;width:22px;text-align:center}
+.side-bottom{position:absolute;bottom:22px;left:17px;right:17px;border:1px solid var(--border);border-radius:12px;padding:14px;background:#0c1b30}
+.online{color:var(--green);font-size:11px}
+.side-bottom small{display:block;color:var(--muted);font-size:10px;margin-top:8px}
+main{min-width:0;padding:30px clamp(18px,3vw,42px);max-width:1700px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:700}
+h1{font-size:clamp(24px,3vw,38px);margin:9px 0 5px;letter-spacing:-1.5px}
+h1 span{color:var(--cyan)}
+.sub{color:var(--muted);font-size:12px}
+.top-right{display:flex;gap:10px;align-items:center}
+.pill{border:1px solid var(--border);background:#0c1a2d;padding:10px 14px;border-radius:30px;font-size:10px;color:#b7c8de}
+.live-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 10px var(--green)}
+.section{margin-top:23px;scroll-margin-top:20px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:10px}
+.section-head h2{font-size:14px;margin:0;font-weight:700}
+.section-head span{font-size:10px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{background:linear-gradient(145deg,rgba(15,31,53,.97),rgba(8,19,35,.97));border:1px solid var(--border);border-radius:15px;padding:19px;min-width:0;position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-55px;top:-60px;background:var(--glow);filter:blur(35px);opacity:.22}
+.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;gap:8px}
+.metric-icon{font-size:19px}
+.metric-value{font-size:clamp(24px,2.5vw,32px);font-weight:800;letter-spacing:-1px;margin:17px 0 8px}
+.metric-foot{font-size:10px;color:var(--muted)}
+.cyan{color:var(--cyan)}.green{color:var(--green)}.purple{color:var(--purple)}
+.main-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+.sim-card{padding:0}
+.sim-head{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.sim-head h2{font-size:13px;margin:0}
+.sim-stage{padding:13px;background:linear-gradient(135deg,#102c4a,#10203b)}
+.sim-stage img{width:100%;height:310px;object-fit:contain;border-radius:9px;background:#c8e4ff;display:block}
+.sim-foot{padding:13px 18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}
+.reward-tag{color:var(--green);font-weight:700}
+.performance{display:flex;flex-direction:column;gap:12px}
+.performance .card{flex:1}
+.big-score{font-size:37px;font-weight:900;color:var(--cyan);margin:13px 0 5px}
+.progress{height:7px;background:#1c2e46;border-radius:20px;overflow:hidden;margin-top:14px}
+.progress div{height:100%;background:linear-gradient(90deg,#11c9f5,#35e5a0);border-radius:20px}
+.chart-card canvas{width:100%;height:245px;display:block}
+.chart-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:10px}
+.dot{width:8px;height:8px;display:inline-block;border-radius:50%;margin-right:5px}
+.arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.arch{background:#0a192c;border:1px solid var(--border);border-radius:12px;padding:16px}
+.arch-name{font-size:12px;font-weight:700}
+.arch-score{font-size:27px;font-weight:900;margin:12px 0 4px}
+.arch small{font-size:10px;color:var(--muted)}
+.bar{height:8px;border-radius:20px;background:#1b2b40;margin-top:13px;overflow:hidden}
+.bar div{height:100%;border-radius:20px}
+.experiment-table{width:100%;border-collapse:collapse;font-size:11px}
+.experiment-table th{text-align:left;color:var(--muted);font-weight:500;padding:12px;border-bottom:1px solid var(--border)}
+.experiment-table td{padding:12px;border-bottom:1px solid rgba(91,155,218,.1)}
+.experiment-table tr:last-child td{border:0}
+.score{color:var(--cyan);font-weight:700}
+.assets{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.asset-img{width:100%;max-height:300px;object-fit:contain;border-radius:9px;background:#f5f8ff;cursor:zoom-in}
+.asset-card h3{font-size:12px;margin:0 0 14px}
+.asset-card p{font-size:10px;color:var(--muted);line-height:1.7}
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.step{border:1px solid var(--border);background:#0b1a2e;border-radius:10px;text-align:center;padding:15px 5px}
+.step b{display:block;font-size:19px;color:var(--green);margin-bottom:9px}
+.step span{font-size:10px;color:#b7c8de}
+.footer{margin-top:30px;border-top:1px solid var(--border);padding:20px 0;color:#667f9e;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal{display:none;position:fixed;inset:0;background:#020711ed;z-index:5;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal img{max-width:95%;max-height:90%;object-fit:contain}
+.modal button{position:absolute;top:20px;right:25px;background:#18304d;color:white;border:1px solid #47658a;border-radius:10px;padding:10px 16px;cursor:pointer}
+@media(max-width:1050px){.layout{grid-template-columns:75px minmax(0,1fr)}.sidebar{padding:20px 9px}.logo{justify-content:center;padding:0 0 22px}.logo-text,.nav-title,.nav-label,.side-bottom{display:none}.nav a{justify-content:center;padding:14px 4px}.nav-icon{font-size:19px}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.layout{display:block}.sidebar{position:relative;height:auto;padding:10px;border-right:0;border-bottom:1px solid var(--border)}.logo{display:none}.nav{flex-direction:row;overflow-x:auto}.nav a{min-width:48px}.main-grid{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(3,1fr)}.assets{grid-template-columns:1fr}.arch-grid{grid-template-columns:1fr}.sim-stage img{height:230px}}
+@media(max-width:430px){main{padding:20px 12px}.metrics{gap:8px}.card{padding:14px}.metric-value{font-size:23px}.pill{font-size:9px}.timeline{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="logo"><div class="logo-icon">🧠</div><div class="logo-text"><strong>CURIOUS CARTPOLE</strong><small>AI RESEARCH LAB</small></div></div>
+ <div class="nav-title">WORKSPACE</div>
+ <nav class="nav">
+  <a class="active" href="#overview"><span class="nav-icon">◈</span><span class="nav-label">Overview</span></a>
+  <a href="#simulation"><span class="nav-icon">⚙</span><span class="nav-label">Simulation</span></a>
+  <a href="#training"><span class="nav-icon">⌁</span><span class="nav-label">Training Analytics</span></a>
+  <a href="#architectures"><span class="nav-icon">▥</span><span class="nav-label">Architectures</span></a>
+  <a href="#experiments"><span class="nav-icon">⌘</span><span class="nav-label">Experiments</span></a>
+  <a href="#visuals"><span class="nav-icon">▧</span><span class="nav-label">Visualizations</span></a>
+ </nav>
+ <div class="nav-title">PROJECT</div>
+ <nav class="nav">
+  <a href="#pipeline"><span class="nav-icon">◉</span><span class="nav-label">Development Pipeline</span></a>
+ </nav>
+ <div class="side-bottom"><div class="online">● SYSTEM ONLINE</div><small>Deep Reinforcement Learning<br>CartPole-v1 Environment</small></div>
+</aside>
+
+<main>
+<header class="topbar" id="overview">
+ <div><div class="eyebrow">DEEP REINFORCEMENT LEARNING / PROJECT 001</div><h1>THE CURIOUS <span>CARTPOLE</span></h1><div class="sub">Mastering Balance with Deep Q-Learning</div></div>
+ <div class="top-right"><div class="pill"><span class="live-dot"></span>MODEL EVALUATED</div><div class="pill">PYTORCH · GYMNASIUM</div></div>
+</header>
+
+<section class="metrics">
+ <div class="card metric" style="--glow:#00dfff"><div class="metric-top">AVERAGE REWARD <span class="metric-icon">🏆</span></div><div class="metric-value cyan" data-count="271.35">271.35</div><div class="metric-foot">Out of 500 · 20 evaluation episodes</div></div>
+ <div class="card metric" style="--glow:#30e6a0"><div class="metric-top">SOLVING STATUS <span class="metric-icon">✦</span></div><div class="metric-value green">SOLVED</div><div class="metric-foot">Average reward exceeds 195 threshold</div></div>
+ <div class="card metric" style="--glow:#9a6dff"><div class="metric-top">BEST EPISODE <span class="metric-icon">⚡</span></div><div class="metric-value purple">337</div><div class="metric-foot">Maximum across 20 independent evaluation episodes</div></div>
+ <div class="card metric" style="--glow:#428bff"><div class="metric-top">RECORDED RUN <span class="metric-icon">▶</span></div><div class="metric-value cyan">479</div><div class="metric-foot">Reward in recorded GIF episode</div></div>
+</section>
+
+<section class="section main-grid" id="simulation">
+ <div class="card sim-card">
+  <div class="sim-head"><h2>◉ LIVE AGENT SHOWCASE</h2><span class="online">● RECORDED RUN</span></div>
+  <div class="sim-stage"><img src="videos/cartpole_dqn.gif" alt="Actual trained DQN CartPole run"></div>
+  <div class="sim-foot"><span>ACTUAL PROJECT RECORDING</span><span class="reward-tag">EPISODE REWARD: 479 / 500</span></div>
+ </div>
+ <div class="performance">
+  <div class="card"><div class="metric-top">MODEL PERFORMANCE <span>01 / 02</span></div><div class="big-score">54.27%</div><div class="metric-foot">Average reward relative to maximum possible reward</div><div class="progress"><div style="width:54.27%"></div></div></div>
+  <div class="card"><div class="metric-top">EVALUATION RANGE <span>02 / 02</span></div><div class="big-score">246 — 337</div><div class="metric-foot">Minimum and maximum rewards across 20 independent evaluation episodes</div><div class="progress"><div style="width:54.27%"></div></div></div>
+ </div>
+</section>
+
+<section class="section" id="training">
+ <div class="section-head"><h2>⌁ TRAINING ANALYTICS</h2><span>BASELINE TRAINING · 500 EPISODES</span></div>
+ <div class="card chart-card"><canvas id="trainingChart" width="1000" height="300"></canvas><div class="chart-legend"><span><i class="dot" style="background:#21dfff"></i>Training reward</span><span>Rewards loaded from local CSV</span></div></div>
+</section>
+
+<section class="section" id="architectures">
+ <div class="section-head"><h2>▥ NEURAL ARCHITECTURE LAB</h2><span>200 TRAINING EPISODES / 10 EVALUATIONS EACH</span></div>
+ <div class="arch-grid">
+  <div class="arch"><div class="arch-name">SHALLOW NETWORK</div><div class="arch-score cyan">245.80</div><small>[128] · BEST IN THIS COMPARISON</small><div class="bar"><div style="width:98.32%;background:#20dfff"></div></div></div>
+  <div class="arch"><div class="arch-name">DEEP NETWORK</div><div class="arch-score purple">114.70</div><small>[256, 128, 64]</small><div class="bar"><div style="width:45.88%;background:#a47aff"></div></div></div>
+  <div class="arch"><div class="arch-name">WIDE NETWORK</div><div class="arch-score green">120.90</div><small>[512]</small><div class="bar"><div style="width:48.36%;background:#35e5a0"></div></div></div>
+ </div>
+ <div class="small" style="color:var(--muted);font-size:10px;margin-top:10px">Architecture scores are from a separate 200-episode experiment, not the 500-episode baseline.</div>
+</section>
+
+<section class="section" id="experiments">
+ <div class="section-head"><h2>⌘ HYPERPARAMETER EXPERIMENTS</h2><span>ONE PARAMETER CHANGED AT A TIME</span></div>
+ <div class="card" style="overflow-x:auto">
+ <table class="experiment-table"><thead><tr><th>EXPERIMENT</th><th>EVALUATION REWARD</th><th>TRAINING EPISODES</th></tr></thead><tbody id="experimentRows"></tbody></table>
+ </div>
+</section>
+
+<section class="section" id="visuals">
+ <div class="section-head"><h2>▧ VISUAL INTELLIGENCE</h2><span>GENERATED FROM THE PROJECT</span></div>
+ <div class="assets">
+  <div class="card asset-card"><h3>POLICY MAP / ACTION DECISIONS</h3><img class="asset-img zoom" src="visualization/policy_map.png" alt="Policy map"><p>Shows the selected action for different cart positions and pole angles. Both velocity values are fixed at zero.</p></div>
+  <div class="card asset-card"><h3>ARCHITECTURE PERFORMANCE</h3><img class="asset-img zoom" src="visualization/architecture_comparison.png" alt="Architecture comparison"><p>Compares the measured evaluation rewards of the three tested neural network architectures.</p></div>
+ </div>
+</section>
+
+<section class="section" id="pipeline">
+ <div class="section-head"><h2>◉ DEVELOPMENT PIPELINE</h2><span>PROJECT MILESTONES</span></div>
+ <div class="timeline">
+  <div class="step"><b>✓</b><span>Environment</span></div>
+  <div class="step"><b>✓</b><span>Replay Buffer</span></div>
+  <div class="step"><b>✓</b><span>DQN Training</span></div>
+  <div class="step"><b>✓</b><span>Evaluation</span></div>
+  <div class="step"><b>✓</b><span>Experiments</span></div>
+  <div class="step"><b>✓</b><span>Visualization</span></div>
+ </div>
+</section>
+<footer class="footer"><span>THE CURIOUS CARTPOLE · AI CONTROL CENTER</span><span>PYTHON · PYTORCH · GYMNASIUM · DEEP Q-LEARNING</span></footer>
+</main>
+</div>
+<div class="modal" id="modal"><button id="closeModal">CLOSE ✕</button><img id="modalImage" alt="Expanded visualization"></div>
+<script>
+const D=window.CARTPOLE_DATA||{};
+const canvas=document.getElementById("trainingChart"),ctx=canvas.getContext("2d");
+function chart(){
+ const values=D.training||[],w=canvas.width,h=canvas.height,p=48;
+ ctx.clearRect(0,0,w,h);ctx.font="12px Inter";ctx.fillStyle="#91a8c5";
+ for(let i=0;i<=5;i++){let y=h-p-(h-2*p)*i/5;ctx.strokeStyle="#203852";ctx.beginPath();ctx.moveTo(p,y);ctx.lineTo(w-15,y);ctx.stroke();ctx.fillText(i*100,10,y+4)}
+ if(!values.length){ctx.fillText("Training reward data not available",p+10,h/2);return}
+ ctx.beginPath();ctx.lineWidth=3;ctx.strokeStyle="#20dfff";
+ values.forEach((v,i)=>{let x=p+(w-p-20)*i/Math.max(1,values.length-1),y=h-p-(h-2*p)*Math.max(0,Math.min(500,v))/500;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.stroke();
+ ctx.fillStyle="#20dfff";ctx.fillText("EPISODES",w/2,h-8);
+}
+chart();
+const tbody=document.getElementById("experimentRows");
+(D.hyperparameters||[]).forEach(x=>{let tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td"),c=document.createElement("td");a.textContent=x.name;b.textContent=Number(x.score).toFixed(1);b.className="score";c.textContent="100";tr.append(a,b,c);tbody.append(tr)});
+if(!tbody.children.length){tbody.innerHTML='<tr><td colspan="3">Experiment data unavailable</td></tr>'}
+document.querySelectorAll(".zoom").forEach(img=>img.addEventListener("click",()=>{document.getElementById("modalImage").src=img.src;document.getElementById("modal").classList.add("open")}));
+document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("open");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("open")};
+document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
+</script>
+</body>
+</html>
